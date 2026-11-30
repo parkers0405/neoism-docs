@@ -63,6 +63,7 @@ Return a concise report. Do not modify files.
 | `schedule` | Yes | One-time, recurring, or event-only schedule described below. |
 | `action` | No | Fixed shell or restricted composition action instead of a Markdown prompt. |
 | `directory` | No | Existing relative, home-relative, or absolute execution directory. Project workflows default to the workspace root; global workflows default to the OS home directory. |
+| `conversation` | No | Wake a specific chat or send workflow status notices to it. See below. |
 | `agent` | No | Configured agent name. The normal default agent is used when omitted. |
 | `model` | No | Provider, model, and optional variant selection. |
 | `skill` | No | Configured skill whose content is prepended to the prompt. |
@@ -71,6 +72,31 @@ Return a concise report. Do not modify files.
 | `concurrency` | No | Overlap policy. Defaults to `forbid`. |
 
 Unknown fields, invalid combinations, empty prompts, and malformed values produce a workflow diagnostic instead of silently changing behavior.
+
+## Choose a conversation
+
+In the chat you want to target, ask Neoism "What's this chat's session ID for a workflow?" The workflow tool's read-only `current` action returns the `sessionId` without starting or changing a workflow.
+
+To wake an existing chat, add this to the YAML frontmatter. Replace `ses_your_chat_id` with the conversation ID. The Markdown body becomes a new prompt in that chat and uses its history, directory, agent, and model. The wake is text-only: it does not run tools or continue an active goal. If the chat is busy, the run fails rather than interrupting it.
+
+```yaml
+conversation:
+  mode: existing
+  sessionId: ses_your_chat_id
+```
+
+To keep each run in a fresh chat but post status notices to a standing chat, use `new` mode:
+
+```yaml
+conversation:
+  mode: new
+  sessionId: ses_your_chat_id
+  notifyOn: [completed, failed]
+```
+
+`notifyOn` accepts `started`, `completed`, and `failed` in either mode. Notices are best-effort chat messages, not prompts: they do not start another model turn. A failed attempt can post a notice even if a retry follows. In `new` mode, a notice identifies the separate run chat when one was created. Omit `conversation` to keep the default of a fresh chat per run and no notices.
+
+Chat routing is for local workspace prompt workflows. The target must be a non-archived, top-level chat in the same workspace, and `existing` mode requires a built-in Neoism chat. Use `new` mode if the workflow needs tool access or custom `directory`, `agent`, `model`, or `permissions` settings.
 
 ## Conversation directory and project
 

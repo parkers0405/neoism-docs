@@ -47,6 +47,28 @@ An OpenAI API-key connection and an OpenAI OAuth/Codex subscription connection c
 
 Automatic compaction defaults to 65% of the effective context window, capped by input/output headroom. Subscription tokens still consume context; zero displayed API-style token cost does not mean unlimited context or unlimited subscription usage. See [[Compaction]] for the limits, calculation examples, percentage overrides, and bypass controls.
 
+## ChatGPT Business sign-in: organization restricts access
+
+When connecting through `/connect` > **OpenAI** > **Sign in with ChatGPT**, a Business workspace can fail while personal accounts work. The OpenAI authorization page may show this exact error, even when the OSS plan-usage switch is already enabled:
+
+```text
+error_code: 3p_delegated_access_policy_denied
+Authentication Error
+Your organization restricts access to this open-source app. Ask your admin to review Global Admin Console → External access → All Open Source Software (OSS) → Use ChatGPT plan. Plan, workspace, and individual app restrictions also apply.
+```
+
+The following admin checks resolved this issue for a Neoism user using direct **Sign in with ChatGPT**. Business accounts are not categorically unsupported, and switching to legacy Codex authentication is not required for this fix. The report confirmed the procedure worked, but did not identify which individual setting was responsible.
+
+1. As a **global admin**, open [OpenAI Admin Console > External access](https://admin.openai.com/external-access) and select the organization that owns the user's Business workspace. A workspace owner or admin does not automatically have global-admin permissions.
+2. Under **Tenant settings > External access**, review **All Open Source Software (OSS)**. Confirm **Use ChatGPT plan** is **Allowed**, and separately check that **Identity** sign-in is allowed. Review organization defaults and any applicable application-specific restrictions; allowing plan usage alone does not override an identity restriction.
+3. Select the **Business workspace > Usage limits > ChatGPT plan > Usage in other services > Edit**. Check the saved sharing percentage. If it is zero, choose an organization-approved nonzero allowance, select **Apply**, then **Save changes**. This workspace limit is separate from the tenant-level OSS permission.
+4. If the user previously connected Neoism, check **ChatGPT Settings > Usage** for a disabled plan-usage setting or an app limit. Usage-based Business members require permission to use workspace credits and an available workspace balance; Standard and Premium members have included allowance subject to the workspace controls.
+5. Start a fresh `/connect` > **OpenAI** > **Sign in with ChatGPT** attempt in Neoism and select the same Business workspace. Complete the user's consent flow; admin approval does not connect the account on their behalf.
+
+See [OpenAI's Business admin setup instructions](https://learn.chatgpt.com/docs/sign-in-with-chatgpt#admin-controls-for-business-admins), [Business plan usage and troubleshooting](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites), and [tenant permissions](https://help.openai.com/en/articles/12289294-managing-your-tenant-in-admin-console). The matching upstream report is [Pi issue #10953: OpenAI login fails with ChatGPT Business, but legacy Codex login works](https://github.com/earendil-works/pi/issues/10953); a November 30, 2026 comment reports successful direct login after enabling organization-level access using OpenAI's admin instructions.
+
+If the saved permissions and limits allow access but a fresh attempt still fails, contact [OpenAI Support](https://help.openai.com/en/articles/6614161-how-can-i-contact-support). Include the organization/workspace, Neoism version, error code, request ID from the failed attempt, time and time zone, and the settings already checked. Do not share authorization URLs, tokens, or credential files. This error alone does not establish whether the remaining cause is a policy restriction or an OpenAI bug.
+
 ## Catalog and cache
 
 Neoism fetches `https://models.dev/api.json` and keeps a local cache. The in-process catalog is refreshed on a five-minute window. If refresh fails and a cache exists, Neoism uses that cache.
