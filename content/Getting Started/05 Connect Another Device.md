@@ -8,7 +8,24 @@ The host is the machine that has the project directory and runs its terminals. A
 
 For access between your own machines, put them on the same private network or tailnet. Tailscale is the documented route for reaching a host without exposing its workspace service to the public internet.
 
-## Add an existing host
+## Connect the Neoism phone app
+
+Connect your computer and iPhone to the same Tailscale network, and keep Neoism running on the computer. Then pair from inside the Neoism phone app:
+
+1. On your computer, open a local project in Neoism.
+2. Click the **QR-code icon in the top-right corner** of the Neoism window. Its tooltip is **Pair a phone**. Neoism displays a pairing QR code.
+3. Open **Neoism** on your iPhone and tap **Scan QR Code**. Allow camera access if asked.
+4. Point the phone's camera at the QR code on your computer and wait for the connection to complete.
+
+Scan with Neoism's built-in scanner, not the iPhone Camera app. The QR code supplies the connection details, so you do not need to type a server address or a separate password. It is single-use and expires after 60 seconds; if it expires, click the desktop icon again for a fresh code. Do not share a screenshot of an unused code: anyone with it can pair while it is valid.
+
+If the phone is already paired, open **Settings** in the phone app and choose **Pair another device** to scan a new QR code. You do not need to forget the existing pairing first.
+
+The phone app is a chat client: you can continue agent conversations while the project and agent work stay on the computer. It does not provide the desktop terminal, editor, or general file browser. Keep the computer awake and reachable over Tailscale while using the phone.
+
+If the desktop says the workspace is on another server, open a local project on the computer you want to pair with, or ask the remote host for its invite. See [[Neoism Daemon/Remote Devices and Pairing|Remote Devices and Pairing]] for pairing and access details.
+
+## Add an existing host from another desktop
 
 On the device that will connect:
 

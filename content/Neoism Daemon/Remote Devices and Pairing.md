@@ -2,7 +2,15 @@
 
 Pairing gives a remote Neoism surface a durable device identity and an explicit set of permissions on a daemon host. It is authorization, not network discovery: the device must also be able to reach the host.
 
-## Pairing flow
+## Pair the Neoism phone app with a QR code
+
+On your computer, open a local project in Neoism and click the **QR-code icon in the top-right corner**, labeled **Pair a phone**. On your iPhone, open **Neoism**, tap **Scan QR Code**, and scan the code displayed on the computer. Both devices must be connected to the same Tailscale network. Use the scanner inside Neoism rather than the iPhone Camera app.
+
+The QR code carries the connection details; this flow does not require typing an address or a separate password. It is single-use and expires after 60 seconds. Click the desktop icon again to generate a fresh code if needed, and keep unused codes private. A phone that is already paired can scan another code from **Settings > Pair another device** without forgetting its existing connection.
+
+The phone app provides agent chat, not the desktop terminal, editor, or general file browser. The computer remains the host and must stay awake and reachable. See [[Getting Started/05 Connect Another Device|Connect Another Device]] for the step-by-step setup.
+
+## Manual pairing flow
 
 1. On the host, start the pairing action and request the permissions the device should have.
 2. Neoism creates an eight-character, uppercase pairing code designed to avoid ambiguous characters.

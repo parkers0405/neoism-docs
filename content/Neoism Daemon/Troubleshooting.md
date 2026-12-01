@@ -13,6 +13,8 @@ Discovery, reachability, and authorization are separate. A discovered host can s
 
 ## A pairing code does not work
 
+For the Neoism phone app, connect both devices to the same Tailscale network. In desktop Neoism, click the **Pair a phone** QR-code icon in the top-right corner. On the phone, tap **Scan QR Code** inside Neoism, allow camera access, and scan the fresh code. If already paired, use **Settings > Pair another device**. Do not scan with the iPhone Camera app or reuse an old screenshot.
+
 Generate a new code on the host. Pairing codes:
 
 - expire after 60 seconds;
