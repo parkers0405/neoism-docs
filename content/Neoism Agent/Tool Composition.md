@@ -82,6 +82,8 @@ A mixed-tool job started with `background: true, durable: true` can save a check
 
 Standard MCP does not enable mixed-tool detached recovery. A provider would need to authenticate its identity and atomically verify the reviewed execution revision, raw tool name, and declaration digest while pinning the handler and its effective authority, before any side effects. Rechecking `tools/list`, or sending `tools/call` only once, cannot provide that guarantee. Recovering an already accepted call separately requires a durable operation handle that can be reattached without submitting the call again. Neoism does not fall back to ordinary MCP dispatch for either case.
 
+A lost reply does not tell you whether the provider performed the operation. Do not resubmit a non-idempotent call solely because its reply is missing. Private cooperative recovery fixtures persist an operation identity before submission and use a read-only lookup after restart. That lookup is not available through the public mixed-checkpoint resume route. Discarding a checkpoint removes the local recovery record; it does not cancel or reverse a provider effect.
+
 ## Supported program syntax
 
 Programs support ordinary `const`/`let` bindings, objects and arrays, property access, arithmetic and comparisons, conditions, bounded loops, functions and arrow callbacks, `await`, `return`, and `try`/`catch`. Common array transformations, selected string operations, `JSON`, `Object`, `Math`, `console.log`, and `Promise.all`/`Promise.allSettled` are provided by the Rust interpreter.
