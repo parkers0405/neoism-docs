@@ -106,7 +106,7 @@ Interactive, recursive composition, and session-moving orchestration operations 
 
 ## Confinement and limits
 
-The interpreter exposes no imports, `eval`, dynamic function constructors, timers, ambient filesystem access, process access, or unmediated `fetch`. It enforces bounded source, evaluation steps, data, nesting, tool calls, concurrency, logs, output, and execution time. Unsupported syntax is rejected before tool effects begin; this is a defined JavaScript subset, not a general JavaScript application environment.
+Static imports, `import()`, and `require()` resolve only the built-in `url`, `util`, and `buffer` modules. The `node:` prefix is optional. For example, `import { Buffer } from 'node:buffer'` uses VM-owned memory; it does not load a package or read a file. There is no `eval`, dynamic function constructor, callback timer, ambient filesystem or process access, or unmediated `fetch`. Source, evaluation steps, data, nesting, tool calls, concurrency, logs, output, and execution time are bounded.
 
 Tool outputs and page content remain untrusted data, not instructions to change the tool policy. Limits and cancellation cannot be bypassed by catching an ordinary tool error.
 
