@@ -77,7 +77,7 @@ Unknown fields, invalid combinations, empty prompts, and malformed values produc
 
 In the chat you want to target, ask Neoism "What's this chat's session ID for a workflow?" The workflow tool's read-only `current` action returns the `sessionId` without starting or changing a workflow.
 
-To wake an existing chat, add this to the YAML frontmatter. Replace `ses_your_chat_id` with the conversation ID. The Markdown body becomes a new prompt in that chat and uses its history, directory, agent, and model. The wake is text-only: it does not run tools or continue an active goal. If the chat is busy, the run fails rather than interrupting it.
+To wake an existing chat, add this to the YAML frontmatter. Replace `ses_your_chat_id` with the conversation ID. The Markdown body becomes a new prompt in that chat and uses its history, directory, agent, and model. A wake can call tools the chat permits and follow up on their results. Calls that need fresh permission are denied instead of waiting for a reply. A wake does not continue an unrelated active goal. If the chat is busy, the run fails rather than interrupting it.
 
 ```yaml
 conversation:
