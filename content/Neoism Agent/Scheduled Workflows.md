@@ -18,6 +18,8 @@ Global paths below use the Linux/macOS default `~/.config/neoism`. On Windows th
 | Global | `~/.config/neoism/workflows/` |
 | Config override | `$NEOISM_AGENT_CONFIG_DIR/workflows/` |
 
+Neoism still reads and watches existing `.agent/workflows/` files. If both project directories define the same workflow ID, `.neoism/workflows/` takes precedence. To manage a legacy file through the API, move it to `.neoism/workflows/{id}.md`.
+
 Neoism also recognizes singular `workflow/` directories and the inherited `$HOME/.neoism` config root. Global workflows run separately in each tracked workspace, because every workflow conversation needs a workspace and project context.
 
 Files can be nested under these directories. Every workflow file must use the `.md` extension.
@@ -75,7 +77,9 @@ Unknown fields, invalid combinations, empty prompts, and malformed values produc
 
 ## Choose a conversation
 
-In the chat you want to target, ask Neoism "What's this chat's session ID for a workflow?" The workflow tool's read-only `current` action returns the `sessionId` without starting or changing a workflow.
+- **This chat:** Use `existing` with the `sessionId` returned by the workflow tool's `current` action.
+- **Another existing chat:** Use `existing` with that chat's `sessionId`. Ask for it in the target chat in the same workspace.
+- **A new chat each run:** Omit `conversation` (the default) or use `new` to add status notices.
 
 To wake an existing chat, add this to the YAML frontmatter. Replace `ses_your_chat_id` with the conversation ID. The Markdown body becomes a new prompt in that chat and uses its history, directory, agent, and model. A wake can call tools the chat permits and follow up on their results. Calls that need fresh permission are denied instead of waiting for a reply. A wake does not continue an unrelated active goal. If the chat is busy, the run fails rather than interrupting it.
 
@@ -85,7 +89,7 @@ conversation:
   sessionId: ses_your_chat_id
 ```
 
-To keep each run in a fresh chat but post status notices to a standing chat, use `new` mode:
+**Run separately:** Use `new` for a fresh chat per run. `notifyOn` sends status notices to the target chat, not the report:
 
 ```yaml
 conversation:
@@ -96,7 +100,7 @@ conversation:
 
 `notifyOn` accepts `started`, `completed`, and `failed` in either mode. Notices are best-effort chat messages, not prompts: they do not start another model turn. A failed attempt can post a notice even if a retry follows. In `new` mode, a notice identifies the separate run chat when one was created. Omit `conversation` to keep the default of a fresh chat per run and no notices.
 
-Chat routing is for local workspace prompt workflows. The target must be a non-archived, top-level chat in the same workspace, and `existing` mode requires a built-in Neoism chat. Use `new` mode if the workflow needs tool access or custom `directory`, `agent`, `model`, or `permissions` settings.
+Chat routing is for local workspace prompt workflows. The target must be a non-archived, top-level chat in the same workspace, and `existing` mode requires a built-in Neoism chat. Use `new` mode for custom `directory`, `agent`, `model`, or `permissions` settings.
 
 ## Conversation directory and project
 
@@ -133,7 +137,7 @@ The directory must already exist, and relative paths cannot contain `..`. Neoism
 
 ## Manage workflows from chat
 
-In an interactive local agent session with Workflows enabled, the `workflow` tool can list definitions visible to the current workspace, get a definition, preview its next scheduled times, or show recent run history. Ask the agent to draft a workflow with a name, schedule, and prompt. The tool writes a paused workspace draft under `.agent/workflows/` when the session has edit permission, and refuses to replace an existing definition.
+In an interactive local agent session with Workflows enabled, the `workflow` tool can list definitions visible to the current workspace, get a definition, preview its next scheduled times, or show recent run history. Ask the agent to draft a workflow with a name, schedule, and prompt. The tool writes a paused workspace draft under `.neoism/workflows/` when the session has edit permission, and refuses to replace an existing definition.
 
 After reviewing the draft, you can ask the agent to activate, pause, or run it once. These operations are checked separately by the `workflow_activate`, `workflow_pause`, and `workflow_run` permission rules. Activation and one-off runs require the revision returned by inspection; if the definition changes before the action is approved, inspect it again. This check applies when the tool is called and does not disable normal file hot reload for an active schedule. A one-off run does not activate the schedule.
 
@@ -418,7 +422,7 @@ Replay deduplicates previously admitted events. If the server restarts before a 
 
 ## Fixed shell actions
 
-On Unix, a local operator can run or schedule a fixed command through the Workflows API without starting a model session. Use a managed workspace definition under `.agent/workflows/`. Leave the Markdown body empty, omit `active` or set it to `false`, and specify the command in the frontmatter:
+On Unix, a local operator can run or schedule a fixed command through the Workflows API without starting a model session. Use a managed workspace definition under `.neoism/workflows/`. Leave the Markdown body empty, omit `active` or set it to `false`, and specify the command in the frontmatter:
 
 ```yaml
 ---
@@ -442,7 +446,7 @@ The command runs as the agent server's OS user in the approved directory with a 
 
 On Unix, a local operator can run or schedule a composition script without starting a model session. A script can use either the built-in `docs` listing or a single approved `provider_metadata` adapter. It cannot browse or call the general MCP catalog, execute shell commands, or directly access the filesystem or network.
 
-Use a managed definition in `.agent/workflows/`, leave the Markdown body empty, and omit `active` or set it to `false`:
+Use a managed definition in `.neoism/workflows/`, leave the Markdown body empty, and omit `active` or set it to `false`:
 
 ```yaml
 ---
